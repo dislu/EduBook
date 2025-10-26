@@ -43,7 +43,7 @@ import {
   TrendingUp as TrendingUpIcon,
 } from '@mui/icons-material';
 import { useAuth } from '../../contexts/AuthContext';
-import api from '../../api/api';
+import api from '../../services/api';
 
 const AdminPanel = () => {
   const { user } = useAuth();
@@ -123,23 +123,32 @@ const AdminPanel = () => {
 
   const fetchData = async () => {
     try {
+      console.log('🔄 Starting fetchData...');
       setLoading(true);
       const [usersRes, coursesRes, testsRes, categoriesRes] = await Promise.all([
         api.get('/admin/users'),
-        api.get('/courses'),
+        api.get('/courses/admin/all'),
         api.get('/tests'),
         api.get('/categories'),
       ]);
       
+      console.log('✅ All API calls completed');
       setUsers(usersRes.data);
+      console.log('📚 Courses API response:', coursesRes.data);
+      console.log('📚 Courses array type:', Array.isArray(coursesRes.data));
+      console.log('📚 Courses length:', coursesRes.data?.length);
+      console.log('📚 First course:', coursesRes.data?.[0]);
       setCourses(coursesRes.data);
       setTests(testsRes.data);
       setCategories(categoriesRes.data);
+      console.log('✅ State updated successfully');
     } catch (error) {
       setError('Failed to load data');
-      console.error('Error fetching data:', error);
+      console.error('❌ Error fetching data:', error);
+      console.error('❌ Error details:', error.response?.data);
     } finally {
       setLoading(false);
+      console.log('🏁 fetchData completed, loading set to false');
     }
   };
 
@@ -413,7 +422,12 @@ const AdminPanel = () => {
         <TabPanel value={activeTab} index={1}>
           <Box sx={{ p: 3 }}>
             <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 3 }}>
-              <Typography variant="h6">Manage Courses</Typography>
+              <Typography variant="h6">
+                Manage Courses 
+                <Typography component="span" variant="caption" color="text.secondary">
+                  (Loading: {loading ? 'Yes' : 'No'}, Count: {courses?.length || 0}, Type: {Array.isArray(courses) ? 'Array' : typeof courses})
+                </Typography>
+              </Typography>
               <Button
                 variant="contained"
                 startIcon={<AddIcon />}
@@ -439,8 +453,21 @@ const AdminPanel = () => {
                   </TableRow>
                 </TableHead>
                 <TableBody>
-                  {courses.map((course) => (
-                    <TableRow key={course.id}>
+                  {loading ? (
+                    <TableRow>
+                      <TableCell colSpan={6} sx={{ textAlign: 'center', py: 4 }}>
+                        <CircularProgress />
+                      </TableCell>
+                    </TableRow>
+                  ) : courses.length === 0 ? (
+                    <TableRow>
+                      <TableCell colSpan={6} sx={{ textAlign: 'center', py: 4 }}>
+                        No courses found
+                      </TableCell>
+                    </TableRow>
+                  ) : (
+                    courses.map((course) => (
+                      <TableRow key={course.id}>
                       <TableCell>{course.title}</TableCell>
                       <TableCell>{course.category?.name || 'N/A'}</TableCell>
                       <TableCell>{course.level}</TableCell>
@@ -461,7 +488,8 @@ const AdminPanel = () => {
                         </IconButton>
                       </TableCell>
                     </TableRow>
-                  ))}
+                    ))
+                  )}
                 </TableBody>
               </Table>
             </TableContainer>

@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>API Test</title>
+</head>
+<body>
+    <h1>Admin Courses API Test</h1>
+    <button onclick="testLogin()">1. Test Login</button>
+    <button onclick="testAdminCourses()">2. Test Admin Courses</button>
+    <div id="results"></div>
+
+    <script>
+        let token = '';
+        const results = document.getElementById('results');
+
+        async function testLogin() {
+            try {
+                const response = await fetch('http://localhost:8080/api/auth/login', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        email: 'admin@edubook.com',
+                        password: 'admin123'
+                    })
+                });
+                
+                const data = await response.json();
+                token = data.token;
+                results.innerHTML = '<h3>Login Success!</h3><pre>' + JSON.stringify(data, null, 2) + '</pre>';
+                console.log('Login successful, token:', token);
+            } catch (error) {
+                results.innerHTML = '<h3>Login Error:</h3><pre>' + error.message + '</pre>';
+                console.error('Login error:', error);
+            }
+        }
+
+        async function testAdminCourses() {
+            if (!token) {
+                results.innerHTML = '<h3>Error: Please login first</h3>';
+                return;
+            }
+
+            try {
+                const response = await fetch('http://localhost:8080/api/courses/admin/all', {
+                    method: 'GET',
+                    headers: {
+                        'Authorization': 'Bearer ' + token,
+                        'Content-Type': 'application/json',
+                    }
+                });
+                
+                const data = await response.json();
+                results.innerHTML = '<h3>Admin Courses Success!</h3><pre>' + JSON.stringify(data, null, 2) + '</pre>';
+                console.log('Admin courses:', data);
+                console.log('Is Array:', Array.isArray(data));
+                console.log('Length:', data.length);
+            } catch (error) {
+                results.innerHTML = '<h3>Admin Courses Error:</h3><pre>' + error.message + '</pre>';
+                console.error('Admin courses error:', error);
+            }
+        }
+    </script>
+</body>
+</html>

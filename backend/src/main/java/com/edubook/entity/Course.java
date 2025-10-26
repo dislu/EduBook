@@ -1,5 +1,6 @@
 package com.edubook.entity;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import javax.persistence.*;
 import java.math.BigDecimal;
 import java.util.HashSet;
@@ -42,6 +43,7 @@ public class Course extends BaseEntity {
     private User instructor;
 
     @OneToMany(mappedBy = "course", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+    @JsonIgnore
     private Set<Enrollment> enrollments = new HashSet<>();
 
     @Column(name = "rating_average")

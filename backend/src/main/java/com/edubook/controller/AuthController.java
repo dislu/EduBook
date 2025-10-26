@@ -19,6 +19,7 @@ import java.util.Map;
 
 @RestController
 @RequestMapping("/auth")
+@CrossOrigin(origins = {"http://localhost:3000", "http://localhost:3001"}, allowCredentials = "true")
 public class AuthController {
 
     @Autowired
@@ -49,7 +50,8 @@ public class AuthController {
                 token,
                 user.getId(),
                 user.getName(),
-                user.getEmail()
+                user.getEmail(),
+                user.getRole()
             );
             
             return ResponseEntity.ok(response);
@@ -90,7 +92,8 @@ public class AuthController {
                 token,
                 user.getId(),
                 user.getName(),
-                user.getEmail()
+                user.getEmail(),
+                user.getRole()
             );
             
             return ResponseEntity.ok(response);

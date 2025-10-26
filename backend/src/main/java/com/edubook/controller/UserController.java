@@ -12,10 +12,11 @@ import java.util.List;
 import java.util.Optional;
 import java.util.Map;
 import java.util.HashMap;
+import java.util.stream.Collectors;
 
 @RestController
 @RequestMapping("/users")
-@CrossOrigin(origins = "*")
+@CrossOrigin(origins = "http://localhost:3000")
 public class UserController {
 
     @Autowired
@@ -23,9 +24,12 @@ public class UserController {
 
     // Basic CRUD Operations
     @GetMapping
-    public ResponseEntity<List<User>> getAllUsers() {
+    public ResponseEntity<List<Map<String, Object>>> getAllUsers() {
         List<User> users = userService.getAllUsers();
-        return ResponseEntity.ok(users);
+        List<Map<String, Object>> userData = users.stream()
+                .map(this::convertUserToMap)
+                .collect(java.util.stream.Collectors.toList());
+        return ResponseEntity.ok(userData);
     }
 
     @GetMapping("/{id}")
@@ -322,5 +326,28 @@ public class UserController {
         } catch (Exception e) {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).build();
         }
+    }
+    
+    // Helper method to convert User entity to Map to avoid serialization issues
+    private Map<String, Object> convertUserToMap(User user) {
+        Map<String, Object> userMap = new HashMap<>();
+        userMap.put("id", user.getId());
+        userMap.put("name", user.getName());
+        userMap.put("email", user.getEmail());
+        userMap.put("role", user.getRole());
+        userMap.put("enabled", user.getEnabled());
+        userMap.put("emailVerified", user.getEmailVerified());
+        userMap.put("phoneNumber", user.getPhoneNumber());
+        userMap.put("bio", user.getBio());
+        userMap.put("profileImageUrl", user.getProfileImageUrl());
+        userMap.put("language", user.getLanguage());
+        userMap.put("timezone", user.getTimezone());
+        userMap.put("totalCoursesEnrolled", user.getTotalCoursesEnrolled());
+        userMap.put("totalTestsTaken", user.getTotalTestsTaken());
+        userMap.put("averageScore", user.getAverageScore());
+        userMap.put("lastLogin", user.getLastLogin());
+        userMap.put("createdAt", user.getCreatedAt());
+        userMap.put("updatedAt", user.getUpdatedAt());
+        return userMap;
     }
 }

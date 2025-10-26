@@ -9,18 +9,23 @@ import org.springframework.web.bind.annotation.*;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 @RestController
 @RequestMapping("/categories")
+@CrossOrigin(origins = "http://localhost:3000")
 public class CategoryController {
 
     @Autowired
     private CategoryService categoryService;
 
     @GetMapping
-    public ResponseEntity<List<Category>> getAllCategories() {
+    public ResponseEntity<List<Map<String, Object>>> getAllCategories() {
         List<Category> categories = categoryService.getAllCategories();
-        return ResponseEntity.ok(categories);
+        List<Map<String, Object>> categoryData = categories.stream()
+                .map(this::convertCategoryToMap)
+                .collect(java.util.stream.Collectors.toList());
+        return ResponseEntity.ok(categoryData);
     }
 
     @GetMapping("/{id}")
@@ -63,5 +68,17 @@ public class CategoryController {
             error.put("message", "Failed to delete category: " + e.getMessage());
             return ResponseEntity.badRequest().body(error);
         }
+    }
+    
+    // Helper method to convert Category entity to Map to avoid serialization issues
+    private Map<String, Object> convertCategoryToMap(Category category) {
+        Map<String, Object> categoryMap = new HashMap<>();
+        categoryMap.put("id", category.getId());
+        categoryMap.put("name", category.getName());
+        categoryMap.put("description", category.getDescription());
+        categoryMap.put("icon", category.getIcon());
+        categoryMap.put("createdAt", category.getCreatedAt());
+        categoryMap.put("updatedAt", category.getUpdatedAt());
+        return categoryMap;
     }
 }

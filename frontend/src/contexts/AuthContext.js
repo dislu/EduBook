@@ -31,7 +31,9 @@ export const AuthProvider = ({ children }) => {
   const login = async (email, password) => {
     try {
       const response = await authAPI.login(email, password);
-      const { token: authToken, user: userData } = response.data;
+      const { token: authToken, id, name, email: userEmail, role } = response.data;
+      
+      const userData = { id, name, email: userEmail, role };
       
       setToken(authToken);
       setUser(userData);
@@ -52,9 +54,24 @@ export const AuthProvider = ({ children }) => {
   const register = async (name, email, password) => {
     try {
       const response = await authAPI.register(name, email, password);
+      const { token, email: userEmail, name: userName, role } = response.data;
+      
+      if (token) {
+        const userData = {
+          email: userEmail,
+          name: userName,
+          role: role,
+          token: token
+        };
+        
+        setUser(userData);
+        localStorage.setItem('token', token);
+        localStorage.setItem('user', JSON.stringify(userData));
+      }
+      
       return { 
         success: true, 
-        message: 'Registration successful. Please check your email to verify your account.',
+        message: 'Registration successful. You can now login.',
         user: response.data 
       };
     } catch (error) {

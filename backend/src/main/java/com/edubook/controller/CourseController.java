@@ -19,9 +19,11 @@ import org.springframework.web.bind.annotation.*;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 @RestController
 @RequestMapping("/courses")
+@CrossOrigin(origins = "http://localhost:3000")
 public class CourseController {
 
     @Autowired
@@ -54,17 +56,35 @@ public class CourseController {
         } else if (categoryId != null) {
             coursePage = courseService.getCoursesByCategory(categoryId, pageable);
         } else {
-            coursePage = courseService.getAllPublishedCourses(pageable);
+            // For admin panel, show all courses (published and unpublished)
+            coursePage = courseService.getAllCourses(pageable);
         }
 
+        // Convert courses to simple objects to avoid serialization issues
+        List<Map<String, Object>> coursesData = coursePage.getContent().stream()
+                .map(this::convertCourseToMap)
+                .collect(java.util.stream.Collectors.toList());
+
         Map<String, Object> response = new HashMap<>();
-        response.put("courses", coursePage.getContent());
+        response.put("courses", coursesData);
         response.put("currentPage", coursePage.getNumber());
         response.put("totalItems", coursePage.getTotalElements());
         response.put("totalPages", coursePage.getTotalPages());
         response.put("pageSize", coursePage.getSize());
 
         return ResponseEntity.ok(response);
+    }
+
+    // Admin endpoint for getting all courses as simple array
+    @GetMapping("/admin/all")
+    public ResponseEntity<List<Map<String, Object>>> getAllCoursesForAdmin() {
+        List<Course> allCourses = courseService.getAllCoursesForAdmin();
+        
+        List<Map<String, Object>> coursesData = allCourses.stream()
+                .map(this::convertCourseToMap)
+                .collect(java.util.stream.Collectors.toList());
+        
+        return ResponseEntity.ok(coursesData);
     }
 
     @GetMapping("/{id}")
@@ -170,19 +190,74 @@ public class CourseController {
     }
 
     @PostMapping
-    public ResponseEntity<Course> createCourse(@RequestBody Course course, Authentication authentication) {
+    public ResponseEntity<Map<String, Object>> createCourse(@RequestBody Map<String, Object> courseData, Authentication authentication) {
         try {
             User instructor = userService.findByEmail(authentication.getName());
             if (instructor == null) {
                 throw new RuntimeException("Instructor not found");
             }
 
+            // Create Course entity from request data
+            Course course = new Course();
+            course.setTitle((String) courseData.get("title"));
+            course.setDescription((String) courseData.get("description"));
+            course.setShortDescription((String) courseData.get("shortDescription"));
+            course.setImageUrl((String) courseData.get("imageUrl"));
+            course.setLevel((String) courseData.get("level"));
             course.setInstructor(instructor);
-            Course createdCourse = courseService.createCourse(course);
-            return ResponseEntity.ok(createdCourse);
+            
+            // Handle price conversion
+            Object priceObj = courseData.get("price");
+            if (priceObj != null) {
+                if (priceObj instanceof Number) {
+                    course.setPrice(new java.math.BigDecimal(priceObj.toString()));
+                }
+            }
+            
+            // Handle duration conversion
+            Object durationObj = courseData.get("duration");
+            if (durationObj instanceof Number) {
+                course.setDuration(((Number) durationObj).intValue());
+            }
+            
+            // Handle published flag
+            Object publishedObj = courseData.get("published");
+            if (publishedObj instanceof Boolean) {
+                course.setPublished((Boolean) publishedObj);
+            } else {
+                course.setPublished(false); // Default to unpublished
+            }
+            
+            // Handle categoryId
+            Object categoryIdObj = courseData.get("categoryId");
+            if (categoryIdObj != null && !categoryIdObj.toString().trim().isEmpty()) {
+                Long categoryId = Long.parseLong(categoryIdObj.toString());
+                Category category = categoryService.getCategoryById(categoryId)
+                        .orElseThrow(() -> new RuntimeException("Category not found with id: " + categoryId));
+                course.setCategory(category);
+            }
 
-        } catch (RuntimeException e) {
-            throw new RuntimeException("Failed to create course: " + e.getMessage());
+            Course createdCourse = courseService.createCourse(course);
+            
+            // Create a simple response to avoid serialization issues
+            Map<String, Object> response = new HashMap<>();
+            response.put("id", createdCourse.getId());
+            response.put("title", createdCourse.getTitle());
+            response.put("description", createdCourse.getDescription());
+            response.put("price", createdCourse.getPrice());
+            response.put("duration", createdCourse.getDuration());
+            response.put("level", createdCourse.getLevel());
+            response.put("published", createdCourse.getPublished());
+            response.put("success", true);
+            response.put("message", "Course created successfully");
+            
+            return ResponseEntity.ok(response);
+
+        } catch (Exception e) {
+            Map<String, Object> errorResponse = new HashMap<>();
+            errorResponse.put("success", false);
+            errorResponse.put("message", "Failed to create course: " + e.getMessage());
+            return ResponseEntity.badRequest().body(errorResponse);
         }
     }
 
@@ -229,5 +304,43 @@ public class CourseController {
             error.put("message", "Failed to delete course: " + e.getMessage());
             return ResponseEntity.badRequest().body(error);
         }
+    }
+    
+    // Helper method to convert Course entity to Map to avoid serialization issues
+    private Map<String, Object> convertCourseToMap(Course course) {
+        Map<String, Object> courseMap = new HashMap<>();
+        courseMap.put("id", course.getId());
+        courseMap.put("title", course.getTitle());
+        courseMap.put("description", course.getDescription());
+        courseMap.put("shortDescription", course.getShortDescription());
+        courseMap.put("imageUrl", course.getImageUrl());
+        courseMap.put("price", course.getPrice());
+        courseMap.put("duration", course.getDuration());
+        courseMap.put("level", course.getLevel());
+        courseMap.put("published", course.getPublished());
+        courseMap.put("ratingAverage", course.getRatingAverage());
+        courseMap.put("ratingCount", course.getRatingCount());
+        courseMap.put("enrollmentCount", course.getEnrollmentCount());
+        courseMap.put("createdAt", course.getCreatedAt());
+        courseMap.put("updatedAt", course.getUpdatedAt());
+        
+        // Add category info safely
+        if (course.getCategory() != null) {
+            Map<String, Object> categoryMap = new HashMap<>();
+            categoryMap.put("id", course.getCategory().getId());
+            categoryMap.put("name", course.getCategory().getName());
+            courseMap.put("category", categoryMap);
+        }
+        
+        // Add instructor info safely
+        if (course.getInstructor() != null) {
+            Map<String, Object> instructorMap = new HashMap<>();
+            instructorMap.put("id", course.getInstructor().getId());
+            instructorMap.put("name", course.getInstructor().getName());
+            instructorMap.put("email", course.getInstructor().getEmail());
+            courseMap.put("instructor", instructorMap);
+        }
+        
+        return courseMap;
     }
 }

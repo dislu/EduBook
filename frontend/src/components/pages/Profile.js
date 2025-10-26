@@ -47,7 +47,7 @@ import {
   Lock as LockIcon,
 } from '@mui/icons-material';
 import { useAuth } from '../../contexts/AuthContext';
-import api from '../../api/api';
+import api from '../../services/api';
 
 const Profile = () => {
   const { user, updateUser } = useAuth();

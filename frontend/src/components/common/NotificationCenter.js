@@ -25,7 +25,7 @@ import {
   Error as ErrorIcon,
 } from '@mui/icons-material';
 import { useAuth } from '../../contexts/AuthContext';
-import api from '../../api/api';
+import api from '../../services/api';
 
 const NotificationCenter = () => {
   const { user } = useAuth();

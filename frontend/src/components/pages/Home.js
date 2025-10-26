@@ -45,15 +45,18 @@ const Home = () => {
           userAPI.getUserStatistics(),
         ]);
 
+        // Extract courses array from paginated response
+        const coursesArray = coursesRes.data.courses || [];
+        
         setStats({
-          totalCourses: coursesRes.data.length,
+          totalCourses: coursesArray.length,
           totalTests: testsRes.data.length,
           totalUsers: usersRes.data.totalUsers || 0,
           activeUsers: usersRes.data.activeUsers || 0,
         });
 
         // Fetch recent courses (limit to 3)
-        const recentCoursesData = coursesRes.data.slice(0, 3);
+        const recentCoursesData = coursesArray.slice(0, 3);
         setRecentCourses(recentCoursesData);
 
         // Fetch popular tests (limit to 3)

@@ -32,6 +32,14 @@ public class CourseService {
     public Page<Course> getAllPublishedCourses(Pageable pageable) {
         return courseRepository.findByPublishedTrue(pageable);
     }
+    
+    public Page<Course> getAllCourses(Pageable pageable) {
+        return courseRepository.findAll(pageable);
+    }
+    
+    public List<Course> getAllCoursesForAdmin() {
+        return courseRepository.findAll();
+    }
 
     public Page<Course> getCoursesByCategory(Long categoryId, Pageable pageable) {
         return courseRepository.findByCategoryIdAndPublishedTrue(categoryId, pageable);

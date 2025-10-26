@@ -11,10 +11,11 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 @RestController
-@RequestMapping("")
-@CrossOrigin(origins = "*")
+@RequestMapping("/tests")
+@CrossOrigin(origins = "http://localhost:3000")
 public class TestController {
 
     @Autowired
@@ -26,6 +27,15 @@ public class TestController {
         response.put("message", "EduBook API is running!");
         response.put("status", "success");
         return response;
+    }
+
+    @GetMapping
+    public ResponseEntity<List<Map<String, Object>>> getAllTestsForAdmin() {
+        List<Test> tests = testService.getAllTests();
+        List<Map<String, Object>> testData = tests.stream()
+                .map(this::convertTestToMap)
+                .collect(java.util.stream.Collectors.toList());
+        return ResponseEntity.ok(testData);
     }
 
     @GetMapping("/tests")
@@ -202,5 +212,41 @@ public class TestController {
     public ResponseEntity<List<String>> getAllPublishedDifficulties() {
         List<String> difficulties = testService.getAllPublishedDifficulties();
         return ResponseEntity.ok(difficulties);
+    }
+    
+    // Helper method to convert Test entity to Map to avoid serialization issues
+    private Map<String, Object> convertTestToMap(Test test) {
+        Map<String, Object> testMap = new HashMap<>();
+        testMap.put("id", test.getId());
+        testMap.put("title", test.getTitle());
+        testMap.put("description", test.getDescription());
+        testMap.put("instructions", test.getInstructions());
+        testMap.put("timeLimit", test.getTimeLimit());
+        testMap.put("totalMarks", test.getTotalMarks());
+        testMap.put("passingMarks", test.getPassingMarks());
+        testMap.put("difficulty", test.getDifficulty());
+        testMap.put("published", test.getPublished());
+        testMap.put("attemptCount", test.getAttemptCount());
+        testMap.put("averageScore", test.getAverageScore());
+        testMap.put("createdAt", test.getCreatedAt());
+        testMap.put("updatedAt", test.getUpdatedAt());
+        
+        // Add category info safely
+        if (test.getCategory() != null) {
+            Map<String, Object> categoryMap = new HashMap<>();
+            categoryMap.put("id", test.getCategory().getId());
+            categoryMap.put("name", test.getCategory().getName());
+            testMap.put("category", categoryMap);
+        }
+        
+        // Add creator info safely
+        if (test.getCreatedBy() != null) {
+            Map<String, Object> creatorMap = new HashMap<>();
+            creatorMap.put("id", test.getCreatedBy().getId());
+            creatorMap.put("name", test.getCreatedBy().getName());
+            testMap.put("createdBy", creatorMap);
+        }
+        
+        return testMap;
     }
 }

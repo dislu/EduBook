@@ -48,9 +48,15 @@ const Courses = () => {
           categoryAPI.getAllCategories(),
         ]);
 
-        setCourses(coursesRes.data);
+        // Extract courses array from paginated response
+        const coursesArray = coursesRes.data.courses || [];
+        console.log('📚 Courses API response:', coursesRes.data);
+        console.log('📚 Extracted courses array:', coursesArray);
+        console.log('📚 Is array?:', Array.isArray(coursesArray));
+        
+        setCourses(coursesArray);
         setCategories(categoriesRes.data);
-        setFilteredCourses(coursesRes.data);
+        setFilteredCourses(coursesArray);
       } catch (err) {
         setError('Failed to load courses. Please try again later.');
         console.error('Error fetching courses:', err);
@@ -63,6 +69,13 @@ const Courses = () => {
   }, []);
 
   useEffect(() => {
+    // Ensure courses is an array before filtering
+    if (!Array.isArray(courses)) {
+      console.warn('⚠️ Courses is not an array:', courses);
+      setFilteredCourses([]);
+      return;
+    }
+
     let filtered = courses;
 
     if (searchTerm) {
@@ -169,14 +182,17 @@ const Courses = () => {
       </Box>
 
       {/* Courses Grid */}
-      {filteredCourses.length === 0 ? (
+      {!Array.isArray(filteredCourses) || filteredCourses.length === 0 ? (
         <Box sx={{ textAlign: 'center', py: 8 }}>
           <School sx={{ fontSize: 80, color: 'text.disabled', mb: 2 }} />
           <Typography variant="h6" gutterBottom>
-            No courses found
+            {!Array.isArray(filteredCourses) ? 'Error loading courses' : 'No courses found'}
           </Typography>
           <Typography variant="body2" color="text.secondary">
-            Try adjusting your search criteria or browse all courses
+            {!Array.isArray(filteredCourses) 
+              ? 'Please refresh the page or contact support' 
+              : 'Try adjusting your search criteria or browse all courses'
+            }
           </Typography>
         </Box>
       ) : (

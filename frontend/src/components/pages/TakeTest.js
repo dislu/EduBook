@@ -30,7 +30,7 @@ import {
   CheckCircle,
 } from '@mui/icons-material';
 import { useAuth } from '../../contexts/AuthContext';
-import api from '../../api/api';
+import api from '../../services/api';
 
 const TakeTest = () => {
   const { testId } = useParams();
