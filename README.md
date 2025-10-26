@@ -1,186 +1,161 @@
-# EduBook - React.js + Spring Boot Application
+# EduBook - Educational Platform
 
-## Project Structure
+## 📋 Project Description
 
-This project has been converted from a traditional HTML/CSS/JavaScript website to a modern full-stack application:
+**EduBook** is a comprehensive web-based learning management system built with modern technologies. It provides a complete educational ecosystem featuring user authentication, course management, interactive testing, and progress tracking for both students and instructors.
+
+### 🎯 Key Features
+- **User Management** - Secure registration/login with JWT authentication
+- **Course Catalog** - Browse and enroll in categorized courses  
+- **Interactive Testing** - Take quizzes with multiple choice questions
+- **Progress Tracking** - Monitor learning achievements and scores
+- **Admin Dashboard** - Manage users, courses, and system content
+- **Responsive Design** - Modern UI with Material-UI components
+
+## 🏗️ Project Structure
 
 ```
-text-book/
-├── edubook-react/          # React.js Frontend
-│   ├── public/
-│   ├── src/
-│   │   ├── components/     # React components
-│   │   │   ├── Layout/     # Header, Footer, Navigation
-│   │   │   └── Auth/       # Login, Register components
-│   │   ├── pages/          # Page components (Home, Courses, TestSeries)
-│   │   ├── services/       # API service layer
-│   │   ├── hooks/          # Custom React hooks
-│   │   ├── styles/         # Styled-components theme and globals
-│   │   └── assets/         # Images, logos, etc.
-│   └── package.json
-├── edubook-backend/        # Spring Boot Backend
+EduBook/
+├── edubook-backend/        # Spring Boot API Server
 │   ├── src/main/java/com/edubook/
 │   │   ├── controller/     # REST API endpoints
-│   │   ├── entity/         # JPA entities
+│   │   ├── entity/         # JPA entities (User, Course, Test, etc.)
 │   │   ├── repository/     # Data access layer
 │   │   ├── service/        # Business logic
-│   │   ├── security/       # JWT and security configuration
+│   │   ├── security/       # JWT authentication & authorization
 │   │   ├── dto/            # Data transfer objects
 │   │   └── config/         # Application configuration
-│   └── pom.xml
-└── README.md
+│   └── pom.xml            # Maven dependencies
+├── edubook-react/          # React Frontend Application
+│   ├── public/             # Static assets
+│   ├── src/
+│   │   ├── components/     # Reusable React components
+│   │   ├── pages/          # Page components (Home, Courses, Tests)
+│   │   ├── services/       # API integration layer
+│   │   ├── hooks/          # Custom React hooks
+│   │   └── styles/         # Component styling
+│   └── package.json       # npm dependencies
+├── edubook-frontend/       # Alternative React setup
+├── docs/                   # Project documentation
+└── setup scripts/          # Quick start batch files
 ```
 
-## Technologies Used
+## 🛠️ Technology Stack
 
-### Frontend (React.js)
-- **React 18** - Component-based UI library
-- **React Router DOM** - Client-side routing
-- **Styled Components** - CSS-in-JS styling
-- **React Query** - Server state management
-- **Framer Motion** - Animations and transitions
-- **React Hook Form** - Form handling and validation
-- **Axios** - HTTP client
-- **React Hot Toast** - Toast notifications
-
-### Backend (Spring Boot)
-- **Spring Boot 3.2** - Application framework
+### Backend (Spring Boot 2.7.18)
+- **Java 8** - Programming language
+- **Spring Boot** - Application framework
 - **Spring Security** - Authentication and authorization
-- **Spring Data JPA** - Data persistence
-- **JWT** - Token-based authentication
-- **H2 Database** - In-memory database (development)
-- **PostgreSQL** - Production database support
-- **SpringDoc OpenAPI** - API documentation
-- **ModelMapper** - Object mapping
+- **Spring Data JPA** - Data persistence layer
+- **H2 Database** - In-memory database for development
+- **SpringDoc OpenAPI** - API documentation and Swagger UI
+- **ModelMapper** - Object mapping utility
+- **Maven** - Build automation and dependency management
 
-## Features Implemented
+### Frontend (React 18+)
+- **React** - Component-based UI library
+- **React Router DOM** - Client-side routing and navigation
+- **Material-UI (@mui/material)** - Modern React UI components
+- **Axios** - HTTP client for API calls
+- **Styled Components** - CSS-in-JS styling solution
+- **React Hook Form** - Form handling and validation
+- **Framer Motion** - Smooth animations and transitions
 
-### 🔐 Authentication System
-- User registration and login
-- JWT-based authentication
-- Role-based access control (Student, Instructor, Admin)
-- Password validation and security
-
-### 📚 Course Management
-- Browse courses by category
-- Course enrollment system
-- Instructor profiles
-- Course ratings and reviews
-- Progress tracking
-
-### 📝 Test Series System
-- Multiple choice questions
-- Timed tests
-- Category-wise test organization
-- Result tracking and analytics
-- Test history
-
-### 🎯 User Features
-- User profiles and management
-- Enrollment tracking
-- Performance analytics
-- Certificate generation
-
-## Database Schema
-
-### Core Entities
-1. **User** - User accounts and profiles
-2. **Role** - User roles and permissions
-3. **Course** - Educational courses
-4. **Lesson** - Individual course lessons
-5. **CourseEnrollment** - User course enrollments
-6. **TestSeries** - Collections of tests
-7. **Test** - Individual tests
-8. **Question** - Test questions
-9. **QuestionOption** - Multiple choice options
-
-## API Endpoints
-
-### Authentication
-- `POST /api/auth/register` - User registration
-- `POST /api/auth/login` - User login
-- `POST /api/auth/logout` - User logout
-- `GET /api/auth/verify` - Token verification
-
-### Courses
-- `GET /api/courses` - Get all courses
-- `GET /api/courses/{id}` - Get course by ID
-- `GET /api/courses/category/{category}` - Get courses by category
-- `POST /api/courses/{id}/enroll` - Enroll in course
-
-### Test Series
-- `GET /api/test-series` - Get all test series
-- `GET /api/test-series/{id}` - Get test series by ID
-- `POST /api/test-series/{id}/start` - Start test
-- `POST /api/test-series/{id}/submit` - Submit test
-
-### User Management
-- `GET /api/user/profile` - Get user profile
-- `PUT /api/user/profile` - Update user profile
-- `GET /api/user/enrollments` - Get user enrollments
-- `GET /api/user/test-history` - Get test history
-
-## Setup Instructions
+## 🚀 Quick Start
 
 ### Prerequisites
-- Node.js 16+ and npm
-- Java 17+
-- Maven 3.6+
-- Git
+- **Java 8+** and **Maven 3.6+**
+- **Node.js 16+** and **npm**
+- **Git** for version control
 
-### Frontend Setup (React.js)
+### Option 1: Use Automated Scripts (Windows)
+```batch
+# Start both backend and frontend automatically
+.\start-application.bat
 
-1. **Navigate to React directory:**
-   ```bash
-   cd edubook-react
-   ```
-
-2. **Install dependencies:**
-   ```bash
-   npm install
-   ```
-
-3. **Start development server:**
-   ```bash
-   npm start
-   ```
-   The React app will run on `http://localhost:3000`
-
-### Backend Setup (Spring Boot)
-
-1. **Navigate to backend directory:**
-   ```bash
-   cd edubook-backend
-   ```
-
-2. **Install dependencies and run:**
-   ```bash
-   mvn clean install
-   mvn spring-boot:run
-   ```
-   The Spring Boot API will run on `http://localhost:8080`
-
-3. **Database Console (H2):**
-   - URL: `http://localhost:8080/api/h2-console`
-   - JDBC URL: `jdbc:h2:mem:edubook`
-   - Username: `sa`
-   - Password: (leave empty)
-
-### API Documentation
-- Swagger UI: `http://localhost:8080/swagger-ui.html`
-- API Docs: `http://localhost:8080/api-docs`
-
-## Environment Configuration
-
-### Frontend (.env)
-```
-REACT_APP_API_URL=http://localhost:8080/api
-REACT_APP_ENV=development
+# Or start them separately
+.\start-backend.bat
+.\start-frontend.bat
 ```
 
-### Backend (application.properties)
+### Option 2: Manual Setup
+
+#### Backend Setup
+```bash
+cd edubook-backend
+mvn clean install
+mvn spring-boot:run
 ```
-# Database Configuration
+Backend will start on: `http://localhost:8080/api`
+
+#### Frontend Setup  
+```bash
+cd edubook-react
+npm install
+npm start
+```
+Frontend will start on: `http://localhost:3000`
+
+## 🎯 Application Features
+
+### Core Functionality
+- **User Authentication** - JWT-based login/register system
+- **Course Management** - Browse, enroll, and track course progress
+- **Interactive Testing** - Multiple-choice quizzes with scoring
+- **User Dashboard** - Personal progress and enrollment tracking
+- **Admin Panel** - Manage users, courses, and test content
+
+### Database Entities
+- **User** - User accounts with role-based access
+- **Course** - Educational content with categories
+- **Test** - Quizzes with questions and scoring
+- **Enrollment** - User-course relationship tracking
+
+## 🔧 Development Information
+
+### API Endpoints
+- **Authentication:** `/api/auth/login`, `/api/auth/register`
+- **Courses:** `/api/courses`, `/api/courses/{id}/enroll`
+- **Tests:** `/api/tests`, `/api/tests/{id}/submit`
+- **Users:** `/api/user/profile`, `/api/user/enrollments`
+
+### Development Tools
+- **H2 Database Console:** `http://localhost:8080/h2-console`
+  - JDBC URL: `jdbc:h2:mem:edubook`
+  - Username: `sa` | Password: (empty)
+- **API Documentation:** `http://localhost:8080/swagger-ui.html`
+
+### Default Ports
+- **Backend API:** `http://localhost:8080/api`
+- **Frontend App:** `http://localhost:3000`
+
+## 📁 Project Documentation
+
+Comprehensive documentation is available in the [`docs/`](docs/) directory:
+- **[Architecture Guide](docs/ARCHITECTURE_GUIDE.md)** - System design and structure
+- **[Database Design](docs/DATABASE_DESIGN.md)** - Schema and relationships  
+- **[Security Guide](docs/SECURITY_GUIDE.md)** - Authentication and authorization
+- **[API Documentation](docs/API_DOCUMENTATION.md)** - Complete endpoint reference
+- **[Testing Guide](docs/TESTING_GUIDE.md)** - Test coverage and procedures
+- **[Deployment Guide](docs/DEPLOYMENT_GUIDE.md)** - Production deployment
+- **[Troubleshooting Guide](docs/TROUBLESHOOTING_GUIDE.md)** - Common issues
+- **[Log Checking Guide](docs/LOG_CHECKING_GUIDE.md)** - Monitoring and logs
+
+## 🤝 Contributing
+
+1. Fork the repository
+2. Create your feature branch (`git checkout -b feature/AmazingFeature`)
+3. Commit your changes (`git commit -m 'Add some AmazingFeature'`)
+4. Push to the branch (`git push origin feature/AmazingFeature`)
+5. Open a Pull Request
+
+## 📄 License
+
+This project is licensed under the MIT License - see the LICENSE file for details.
+
+## 📞 Support
+
+For questions and support, please open an issue in the GitHub repository.
 spring.datasource.url=jdbc:h2:mem:edubook
 spring.datasource.username=sa
 spring.datasource.password=
