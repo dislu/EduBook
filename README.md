@@ -16,7 +16,7 @@
 
 ```
 EduBook/
-├── edubook-backend/        # Spring Boot API Server
+├── backend/                # Spring Boot API Server
 │   ├── src/main/java/com/edubook/
 │   │   ├── controller/     # REST API endpoints
 │   │   ├── entity/         # JPA entities (User, Course, Test, etc.)
@@ -26,16 +26,17 @@ EduBook/
 │   │   ├── dto/            # Data transfer objects
 │   │   └── config/         # Application configuration
 │   └── pom.xml            # Maven dependencies
-├── edubook-react/          # React Frontend Application
+├── frontend/               # React Frontend Application (Material-UI)
 │   ├── public/             # Static assets
 │   ├── src/
 │   │   ├── components/     # Reusable React components
-│   │   ├── pages/          # Page components (Home, Courses, Tests)
-│   │   ├── services/       # API integration layer
-│   │   ├── hooks/          # Custom React hooks
-│   │   └── styles/         # Component styling
+│   │   │   ├── auth/       # Login, Register components
+│   │   │   ├── common/     # Shared components (ProtectedRoute, etc.)
+│   │   │   ├── layout/     # Header, Footer, Layout
+│   │   │   └── pages/      # Page components (Dashboard, Courses, Tests)
+│   │   ├── contexts/       # React Context providers
+│   │   └── services/       # API integration layer
 │   └── package.json       # npm dependencies
-├── edubook-frontend/       # Alternative React setup
 ├── docs/                   # Project documentation
 └── setup scripts/          # Quick start batch files
 ```
@@ -82,7 +83,7 @@ EduBook/
 
 #### Backend Setup
 ```bash
-cd edubook-backend
+cd backend
 mvn clean install
 mvn spring-boot:run
 ```
@@ -90,7 +91,7 @@ Backend will start on: `http://localhost:8080/api`
 
 #### Frontend Setup  
 ```bash
-cd edubook-react
+cd frontend
 npm install
 npm start
 ```

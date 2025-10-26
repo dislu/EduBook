@@ -3,13 +3,13 @@ echo 🚀 Starting EduBook Full Stack Application
 echo ==========================================
 echo.
 echo Starting Spring Boot Backend...
-start "EduBook Backend" cmd /c "cd /d %~dp0edubook-backend && mvn spring-boot:run -Dspring-boot.run.profiles=dev"
+start "EduBook Backend" cmd /c "cd /d %~dp0backend && mvn spring-boot:run -Dspring-boot.run.profiles=dev"
 echo.
 echo Waiting for backend to start...
 timeout /t 30 /nobreak >nul
 echo.
 echo Starting React Frontend...
-start "EduBook Frontend" cmd /c "cd /d %~dp0edubook-react && npm start"
+start "EduBook Frontend" cmd /c "cd /d %~dp0frontend && npm start"
 echo.
 echo ✅ Application started successfully!
 echo 📱 Frontend: http://localhost:3000
